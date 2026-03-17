@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quel est votre profil d'engagement ?</title>
+    <!-- Tailwind CSS pour un design moderne et responsive -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f3f4f6;
+            color: #1f2937;
+        }
+        .fade-in {
+            animation: fadeIn 0.4s ease-in-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .choice-btn {
+            transition: all 0.2s;
+        }
+        .choice-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+        }
+        .choice-btn:active {
+            transform: translateY(0);
+        }
+    </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-4">
+
+    <!-- Conteneur principal de l'application -->
+    <div id="app" class="bg-white rounded-2xl shadow-xl w-full max-w-2xl overflow-hidden relative min-h-[400px] flex flex-col">
+        
+        <!-- ÉCRAN D'ACCUEIL -->
+        <div id="screen-start" class="p-8 md:p-12 text-center flex flex-col items-center justify-center flex-grow fade-in">
+            <div class="w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center mb-6 mx-auto">
+                <svg class="w-8 h-8 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"></path></svg>
+            </div>
+            <h1 class="text-3xl font-bold text-gray-800 mb-4">Quel est votre profil d'engagement ?</h1>
+            <p class="text-gray-600 mb-8 text-lg">Découvrez quel domaine d'engagement citoyen correspond le mieux à votre personnalité à travers 14 questions rapides.</p>
+            <button onclick="startQuiz()" class="bg-blue-600 hover:bg-blue-700 text-white font-semibold py-3 px-8 rounded-lg shadow-md transition duration-300 transform hover:scale-105">
+                Commencer le test
+            </button>
+        </div>
+
+        <!-- ÉCRAN DU QUIZ -->
+        <div id="screen-quiz" class="hidden flex-col h-full flex-grow fade-in">
+            <!-- Barre de progression -->
+            <div class="w-full bg-gray-200 h-2">
+                <div id="progress-bar" class="bg-blue-600 h-2 transition-all duration-300" style="width: 0%"></div>
+            </div>
+            
+            <div class="p-6 md:p-8 flex-grow flex flex-col">
+                <div class="mb-6 flex justify-between items-end">
+                    <span id="question-counter" class="text-sm font-semibold text-blue-600 uppercase tracking-wider">Question 1/14</span>
+                </div>
+                
+                <h2 id="question-text" class="text-xl md:text-2xl font-bold text-gray-800 mb-8">Texte de la question...</h2>
+                
+                <div id="choices-container" class="space-y-3 flex-grow">
+                    <!-- Les boutons de réponse seront injectés ici par JavaScript -->
+                </div>
+            </div>
+        </div>
+
+        <!-- ÉCRAN DES RÉSULTATS -->
+        <div id="screen-result" class="hidden p-6 md:p-10 flex-col items-center text-center flex-grow fade-in overflow-y-auto">
+            <h2 class="text-2xl font-bold text-gray-800 mb-2">Votre profil dominant est :</h2>
+            <h1 id="result-title" class="text-4xl font-extrabold mb-6">Titre Profil</h1>
+            
+            <div id="result-icon" class="w-24 h-24 rounded-full flex items-center justify-center mb-6 text-4xl shadow-lg mx-auto">
+                <!-- Icône injectée via JS -->
+            </div>
+
+            <p id="result-desc" class="text-gray-700 text-lg mb-10 leading-relaxed bg-gray-50 p-6 rounded-xl shadow-inner text-left">
+                Description du profil...
+            </p>
+
+            <div class="w-full mb-8">
+                <h3 class="text-lg font-bold text-gray-800 mb-4 text-left border-b pb-2">Détail de vos scores</h3>
+                <div id="scores-container" class="space-y-4">
+                    <!-- Les barres de scores seront injectées ici -->
+                </div>
+            </div>
+
+            <button onclick="restartQuiz()" class="mt-4 bg-gray-800 hover:bg-gray-900 text-white font-semibold py-3 px-8 rounded-lg shadow-md transition duration-300">
+                Refaire le test
+            </button>
+        </div>
+
+    </div>
+
+    <script>
+        const profils = {
+            memoire: {
+                nom: "Profil Mémoire", icone: "🏛️", couleur: "bg-indigo-600", bgLeger: "bg-indigo-100", textCouleur: "text-indigo-600",
+                description: "Vous êtes le gardien du temps. Pour vous, l'engagement passe par la reconnaissance du passé, la transmission des valeurs et le respect de ceux qui nous ont précédés. Vous êtes sensible aux commémorations, à l'histoire et au patrimoine."
+            },
+            solidarite: {
+                nom: "Profil Solidarité", icone: "❤️", couleur: "bg-red-500", bgLeger: "bg-red-100", textCouleur: "text-red-500",
+                description: "Vous êtes le cœur battant. Votre engagement est tourné vers l'humain, l'aide directe et le lien social. Vous ne supportez pas de laisser quelqu'un au bord du chemin. L'action caritative, le bénévolat social ou l'humanitaire sont vos domaines de prédilection."
+            },
+            citoyennete: {
+                nom: "Profil Citoyenneté", icone: "⚖️", couleur: "bg-teal-500", bgLeger: "bg-teal-100", textCouleur: "text-teal-500",
+                description: "Vous êtes l'architecte du vivre-ensemble. Vous croyez en la loi, aux droits, aux devoirs et à la démocratie. Pour vous, s'engager signifie participer à la vie de la cité (au sens grec), voter, débattre et éduquer pour construire une société juste."
+            },
+            defense: {
+                nom: "Profil Défense", icone: "🛡️", couleur: "bg-slate-800", bgLeger: "bg-slate-200", textCouleur: "text-slate-800",
+                description: "Vous êtes le bouclier. Votre engagement est lié à la protection, à la sécurité et à la force au service du bien commun. Vous appréciez la discipline, l'action concrète et le dévouement total, potentiellement jusqu'au sacrifice, pour protéger la communauté."
+            }
+        };
+
+        const questions = [
+            { q: "Pour vous, s'engager signifie avant tout :", c: [{ t: "Transmettre un héritage et ne pas oublier le passé.", cat: "memoire" }, { t: "Aider concrètement les personnes en difficulté.", cat: "solidarite" }, { t: "Participer activement à la vie démocratique et aux décisions locales.", cat: "citoyennete" }, { t: "Protéger la population et garantir la sécurité du pays.", cat: "defense" }] },
+            { q: "Si vous deviez vous engager demain, ce serait pour :", c: [{ t: "Une association du monde combattant et mémoriel ou de préservation du patrimoine.", cat: "memoire" }, { t: "Une association caritative (distribution de repas, aide au logement).", cat: "solidarite" }, { t: "Un conseil de quartier ou une association d'éducation civique.", cat: "citoyennete" }, { t: "La réserve opérationnelle ou la protection civile.", cat: "defense" }] },
+            { q: "Quelle qualité admirez-vous le plus chez un bénévole ?", c: [{ t: "La fidélité à l'histoire et le respect des anciens.", cat: "memoire" }, { t: "L'empathie et la générosité.", cat: "solidarite" }, { t: "Le sens des responsabilités et l'esprit critique.", cat: "citoyennete" }, { t: "Le courage, la discipline et le sang-froid.", cat: "defense" }] },
+            { q: "Face à une crise nationale, votre premier réflexe est de :", c: [{ t: "Chercher des exemples dans l'histoire pour comprendre la situation.", cat: "memoire" }, { t: "Organiser une collecte ou un don ou une aide pour les victimes.", cat: "solidarite" }, { t: "Vérifier que les droits de chacun sont respectés et informer les autres.", cat: "citoyennete" }, { t: "Vous mettre à disposition des forces de l'ordre ou de secours.", cat: "defense" }] },
+            { q: "Quel mot résonne le plus fort en vous ?", c: [{ t: "Mémoire.", cat: "memoire" }, { t: "Solidarité.", cat: "solidarite" }, { t: "Citoyenneté.", cat: "citoyennete" }, { t: "Sécurité.", cat: "defense" }] },
+            { q: "Le 11 novembre, vous êtes plutôt :", c: [{ t: "Ému devant le monument aux morts, pensant aux sacrifices passés.", cat: "memoire" }, { t: "Mettre en place une collecte pour les anciens combattants.", cat: "solidarite" }, { t: "Attentif aux discours officiels et aux valeurs républicaines exprimées.", cat: "citoyennete" }, { t: "Fier de voir les troupes défiler.", cat: "defense" }] },
+            { q: "Pour améliorer la société, il faut d'abord :", c: [{ t: "Connaître ses racines pour ne pas répéter les erreurs.", cat: "memoire" }, { t: "Réduire les inégalités et la pauvreté.", cat: "solidarite" }, { t: "Voter, débattre et s'impliquer dans les institutions.", cat: "citoyennete" }, { t: "Assurer l'ordre et la souveraineté du territoire.", cat: "defense" }] },
+            { q: "Dans un groupe d’amis, vous êtes plutôt celui ou celle qui :", c: [{ t: "Prends des photos de tout et partage les souvenirs.", cat: "memoire" }, { t: "S'assure que tout le monde va bien et ne manque de rien.", cat: "solidarite" }, { t: "Vérifie que personne n’est exclu.", cat: "citoyennete" }, { t: "Évite les conflits et assure la sécurité de tous.", cat: "defense" }] },
+            { q: "Quelle activité vous plairait le plus lors d'une journée de bénévolat ?", c: [{ t: "Fleurir ou préserver des monuments.", cat: "memoire" }, { t: "Faire du tutorat scolaire ou visiter des personnes âgées.", cat: "solidarite" }, { t: "Tenir un bureau de vote ou animer un débat citoyen.", cat: "citoyennete" }, { t: "Participer à un stage de premiers secours ou de gestion de crise.", cat: "defense" }] },
+            { q: "Laquelle de ces citations préférez-vous ?", c: [{ t: "\"Un peuple sans mémoire est un peuple sans avenir.\"", cat: "memoire" }, { t: "\"La seule voie qui offre quelque espoir... est celle de la coopération.\"", cat: "solidarite" }, { t: "\"La liberté est le droit de faire tout ce que les lois permettent.\"", cat: "citoyennete" }, { t: "« Être réserviste, c’est être deux fois citoyen. »", cat: "defense" }] },
+            { q: "Si vous étiez ministre, quel portefeuille choisiriez-vous ?", c: [{ t: "Culture et Patrimoine.", cat: "memoire" }, { t: "Affaires Sociales et Solidarités.", cat: "solidarite" }, { t: "Justice ou Éducation Nationale.", cat: "citoyennete" }, { t: "Défense ou Intérieur.", cat: "defense" }] },
+            { q: "Votre héros est :", c: [{ t: "Un résistant ou un témoin du passé.", cat: "memoire" }, { t: "Un humanitaire.", cat: "solidarite" }, { t: "Un défenseur des droits humains.", cat: "citoyennete" }, { t: "Un soldat ou un pompier ayant sauvé des vies.", cat: "defense" }] },
+            { q: "Un bon citoyen, c'est quelqu'un qui :", c: [{ t: "Honore ceux qui ont bâti le pays avant lui.", cat: "memoire" }, { t: "Tend la main à son voisin.", cat: "solidarite" }, { t: "Vote à chaque élection.", cat: "citoyennete" }, { t: "Est prêt à défendre son pays en cas de besoin.", cat: "defense" }] },
+            { q: "Si vous deviez faire un don, ce serait pour :", c: [{ t: "La restauration d'un bâtiment historique.", cat: "memoire" }, { t: "La recherche médicale ou la lutte contre la faim.", cat: "solidarite" }, { t: "Une ONG de défense des libertés.", cat: "citoyennete" }, { t: "Le soutien aux blessés de guerre et à leurs familles.", cat: "defense" }] }
+        ];
+
+        let currentIndex = 0;
+        let scores = { memoire: 0, solidarite: 0, citoyennete: 0, defense: 0 };
+
+        const screenStart = document.getElementById('screen-start');
+        const screenQuiz = document.getElementById('screen-quiz');
+        const screenResult = document.getElementById('screen-result');
+        const questionText = document.getElementById('question-text');
+        const choicesContainer = document.getElementById('choices-container');
+        const progressBar = document.getElementById('progress-bar');
+        const questionCounter = document.getElementById('question-counter');
+
+        function startQuiz() {
+            scores = { memoire: 0, solidarite: 0, citoyennete: 0, defense: 0 };
+            currentIndex = 0;
+            screenStart.classList.add('hidden');
+            screenResult.classList.add('hidden');
+            screenQuiz.classList.remove('hidden');
+            screenQuiz.classList.add('flex'); 
+            showQuestion();
+        }
+
+        function shuffleArray(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+            return array;
+        }
+
+        function showQuestion() {
+            const q = questions[currentIndex];
+            questionText.textContent = q.q;
+            questionCounter.textContent = `Question ${currentIndex + 1}/${questions.length}`;
+            
+            const progress = (currentIndex / questions.length) * 100;
+            progressBar.style.width = `${progress}%`;
+
+            choicesContainer.innerHTML = '';
+            const melangeChoix = shuffleArray([...q.c]);
+
+            melangeChoix.forEach(choix => {
+                const button = document.createElement('button');
+                button.className = "choice-btn w-full text-left bg-gray-50 hover:bg-blue-50 border border-gray-200 hover:border-blue-400 text-gray-700 font-medium py-4 px-6 rounded-xl block mb-3 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:bg-blue-50";
+                button.textContent = choix.t;
+                button.onclick = () => handleAnswer(choix.cat);
+                choicesContainer.appendChild(button);
+            });
+            
+            screenQuiz.classList.remove('fade-in');
+            void screenQuiz.offsetWidth; 
+            screenQuiz.classList.add('fade-in');
+        }
+
+        function handleAnswer(categorie) {
+            scores[categorie]++;
+            currentIndex++;
+
+            if (currentIndex < questions.length) {
+                showQuestion();
+            } else {
+                showResults();
+            }
+        }
+
+        function showResults() {
+            screenQuiz.classList.add('hidden');
+            screenQuiz.classList.remove('flex');
+            screenResult.classList.remove('hidden');
+            screenResult.classList.add('flex');
+
+            let maxScore = -1;
+            let gagnant = '';
+            
+            for (const [cat, score] of Object.entries(scores)) {
+                if (score > maxScore) {
+                    maxScore = score;
+                    gagnant = cat;
+                }
+            }
+
+            const profilGagnant = profils[gagnant];
+
+            const titleEl = document.getElementById('result-title');
+            titleEl.textContent = profilGagnant.nom;
+            titleEl.className = `text-4xl font-extrabold mb-6 ${profilGagnant.textCouleur}`;
+
+            const iconEl = document.getElementById('result-icon');
+            iconEl.textContent = profilGagnant.icone;
+            iconEl.className = `w-24 h-24 rounded-full flex items-center justify-center mb-6 text-5xl shadow-lg mx-auto ${profilGagnant.bgLeger}`;
+
+            document.getElementById('result-desc').textContent = profilGagnant.description;
+
+            const scoresContainer = document.getElementById('scores-container');
+            scoresContainer.innerHTML = '';
+
+            const sortedScores = Object.entries(scores).sort((a, b) => b[1] - a[1]);
+
+            sortedScores.forEach(([cat, score]) => {
+                const pInfo = profils[cat];
+                const percentage = (score / questions.length) * 100;
+                
+                const barHtml = `
+                    <div class="flex items-center justify-between mb-1">
+                        <span class="text-sm font-semibold text-gray-700">${pInfo.icone} ${pInfo.nom.replace('Profil ', '')}</span>
+                        <span class="text-sm font-bold text-gray-900">${score} pts</span>
+                    </div>
+                    <div class="w-full bg-gray-200 rounded-full h-2.5 mb-4">
+                        <div class="${pInfo.couleur} h-2.5 rounded-full transition-all duration-1000" style="width: 0%" data-target-width="${percentage}%"></div>
+                    </div>
+                `;
+                scoresContainer.innerHTML += barHtml;
+            });
+
+            setTimeout(() => {
+                const bars = scoresContainer.querySelectorAll('div[data-target-width]');
+                bars.forEach(bar => {
+                    bar.style.width = bar.getAttribute('data-target-width');
+                });
+            }, 100);
+        }
+
+        function restartQuiz() {
+            startQuiz();
+        }
+    </script>
+</body>
+</html>
